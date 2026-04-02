@@ -9,7 +9,15 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build"
+    "tauri:build": "tauri build",
+    "build:macos": "tauri build --target x86_64-apple-darwin",
+    "build:macos:arm": "tauri build --target aarch64-apple-darwin",
+    "build:windows": "tauri build --target x86_64-pc-windows-msvc",
+    "build:linux": "tauri build --target x86_64-unknown-linux-gnu",
+    "build:ios": "tauri build --target aarch64-apple-ios",
+    "build:android": "tauri build --target aarch64-linux-android",
+    "build:web": "vite build",
+    "build:all": "tauri build --target x86_64-apple-darwin && tauri build --target x86_64-pc-windows-msvc && tauri build --target x86_64-unknown-linux-gnu"
   },
   "dependencies": {
     "@ant-design/icons": "^6.1.1",

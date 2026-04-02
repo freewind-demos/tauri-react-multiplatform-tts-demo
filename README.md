@@ -41,21 +41,38 @@ pnpm dev
 ### 构建发布版
 
 ```bash
-# 构建桌面应用（自动检测当前平台）
+# 构建当前平台
 pnpm tauri build
 
-# 构建所有平台
-pnpm tauri build --target x86_64-pc-windows-msvc    # Windows
-pnpm tauri build --target x86_64-apple-darwin      # macOS
-pnpm tauri build --target x86_64-unknown-linux-gnu # Linux
+# 构建 macOS (Intel)
+pnpm build:macos
+
+# 构建 macOS (Apple Silicon)
+pnpm build:macos:arm
+
+# 构建 Windows
+pnpm build:windows
+
+# 构建 Linux
+pnpm build:linux
+
+# 构建 iOS
+pnpm build:ios
+
+# 构建 Android
+pnpm build:android
+
+# 构建 Web
+pnpm build:web
+
+# 构建所有桌面平台
+pnpm build:all
 ```
 
-### Web 构建
+### 产物位置
 
-```bash
-pnpm build
-# 产物在 dist/ 目录
-```
+- 桌面应用：`src-tauri/target/release/bundle/` 下
+- Web 应用：`dist/` 目录
 
 ## 代码结构
 
