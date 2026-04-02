@@ -1,8 +1,8 @@
-# Tauri React Multiplatform Counter Demo
+# Tauri React Multiplatform TTS Demo
 
 ## 简介
 
-使用 Tauri + React + TypeScript 构建的跨平台计数器应用。一套代码打包到 Windows、macOS、Linux、iOS、Android 和 Web。
+使用 Tauri + React + TypeScript 构建的文字转语音（TTS）应用。使用浏览器原生的 Web Speech API，一套代码打包到 Windows、macOS、Linux、iOS、Android 和 Web。
 
 ## 支持平台
 
@@ -16,6 +16,7 @@
 ## 技术栈
 
 - **前端**：React 19 + TypeScript + Vite + Ant Design
+- **TTS 技术**：Web Speech API（浏览器原生）
 - **打包框架**：Tauri 2.x (Rust)
 - **包管理器**：pnpm
 
@@ -24,7 +25,7 @@
 ### 安装依赖
 
 ```bash
-cd tauri-react-multiplatform-counter-demo
+cd tauri-react-multiplatform-tts-demo
 pnpm install
 ```
 
@@ -95,21 +96,33 @@ pnpm build:all
 ```tsx
 // src/App.tsx
 import { useState } from 'react'
-import { Button, Card, Typography, Space } from 'antd'
-import { PlusOutlined } from '@ant-design/icons'
+import { Button, Card, Typography, Input, Select, Space, message } from 'antd'
+import { SoundOutlined, StopOutlined } from '@ant-design/icons'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [text, setText] = useState('你好，这是一段测试文字。')
+  const [isSpeaking, setIsSpeaking] = useState(false)
+
+  const speak = () => {
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.onend = () => setIsSpeaking(false)
+    setIsSpeaking(true)
+    speechSynthesis.speak(utterance)
+  }
+
+  const stop = () => {
+    speechSynthesis.cancel()
+    setIsSpeaking(false)
+  }
 
   return (
-    <Card style={{ width: 400, textAlign: 'center' }}>
-      <Title level={2}>Tauri React Counter</Title>
-      <div style={{ fontSize: '72px', fontWeight: 'bold', color: '#1890ff' }}>
-        {count}
-      </div>
-      <Button type="primary" icon={<PlusOutlined />} onClick={() => setCount(count + 1)}>
-        Add
-      </Button>
+    <Card style={{ width: 500 }}>
+      <Title level={2}>文字转语音 (TTS)</Title>
+      <TextArea value={text} onChange={e => setText(e.target.value)} rows={4} />
+      <Space>
+        <Button type="primary" icon={<SoundOutlined />} onClick={speak}>朗读</Button>
+        <Button icon={<StopOutlined />} onClick={stop}>停止</Button>
+      </Space>
     </Card>
   )
 }
@@ -117,30 +130,40 @@ function App() {
 
 ## 完整讲解（中文）
 
-### Tauri 是什么
+### Web Speech API
 
-Tauri 是一个轻量级的跨平台应用打包框架，使用 Rust 编写后端，前端可以用任意 Web 技术（React、Vue、Svelte 等）。
+Web Speech API 是浏览器原生的语音合成接口，无需安装任何依赖：
 
-### Tauri vs Electron
+- `SpeechSynthesisUtterance` - 语音合成对象
+- `speechSynthesis.speak()` - 开始朗读
+- `speechSynthesis.cancel()` - 停止朗读
+- `speechSynthesis.getVoices()` - 获取可用语音列表
 
-| 特性 | Tauri | Electron |
-|------|-------|----------|
-| 体积 | 约 10MB | 约 150MB |
-| 内存 | 低 | 高 |
-| 语言 | Rust + Web | Node.js + Chromium |
-| 安全 | 默认沙箱 | 需手动配置 |
-| 生态 | 较小 | 成熟 |
+### 跨平台 TTS 原理
 
-### Tauri 工作原理
+| 平台 | TTS 实现 |
+|------|----------|
+| Windows | 使用系统 SAPI |
+| macOS | 使用 VoiceOver 语音 |
+| Linux | 使用 espeak/speech-dispatcher |
+| iOS | 使用 AVSpeechSynthesizer |
+| Android | 使用系统 TTS |
+| Web | 浏览器原生 Web Speech API |
 
-1. 前端代码（React）通过 Vite 开发服务器运行
-2. Tauri 提供 WebView 作为应用窗口
-3. 前端通过 `@tauri-apps/api` 调用 Rust 后端功能
-4. 打包时将前端构建产物嵌入 Rust 二进制
+### 语音选择
 
-### 为什么选 Tauri
+不同平台可用的语音不同，应用会自动列出系统所有可用语音供选择。语音的 `lang` 属性表示语言代码（如 `zh-CN`、`en-US`）。
 
-- 体积小：最终应用只有约 10MB（Electron 约 150MB）
-- 性能好：使用系统原生 WebView
-- 安全性高：默认启用 CSP，支持沙箱
-- 开发者体验好：配置简单，支持热更新
+### 语速控制
+
+`SpeechSynthesisUtterance.rate` 属性控制语速：
+- 0.5 = 半速（慢）
+- 1 = 正常速度
+- 2 = 双倍速度（快）
+
+### 为什么用 Web Speech API
+
+- **无需后端**：纯前端实现，不依赖服务器
+- **原生性能**：直接调用系统 TTS 引擎
+- **跨平台一致**：各平台浏览器都支持
+- **零额外依赖**：浏览器内置 API

@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "TauriCounter",
+  "productName": "TauriTTS",
   "version": "1.0.0",
-  "identifier": "com.freewind.tauri-react-multiplatform-counter",
+  "identifier": "com.freewind.tauri-react-multiplatform-tts",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
@@ -13,9 +13,9 @@
   "app": {
     "windows": [
       {
-        "title": "Tauri React Counter",
-        "width": 400,
-        "height": 500,
+        "title": "Tauri TTS - 文字转语音",
+        "width": 500,
+        "height": 550,
         "resizable": true,
         "fullscreen": false,
         "center": true
